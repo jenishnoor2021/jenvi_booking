@@ -1,0 +1,202 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Carbon\Carbon;
+use App\Models\Event;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class AdminEventController extends Controller
+{
+    public function index(Request $request)
+    {
+        // dd(Carbon::now()->subHours(48));
+        // Event::where('status', 'Pending')
+        //     ->where('created_at', '<', Carbon::now()->subHours(48))
+        //     ->delete();
+
+        $status = ['Confirmed' => 'Confirmed', 'Pending' => 'Pending'];
+        $paymentStatus = ['Pending' => 'Pending', 'Done' => 'Done'];
+        $events = Event::where('is_delete', 0)->get()->map(function ($event) {
+            return [
+                'id' => $event->id,
+                'start' => $event->date,
+                'extendedProps' => [
+                    'c_name' => $event->c_name,
+                    'c_mobile' => $event->c_mobile,
+                    'time' => $event->time,
+                    'status' => $event->status,
+                    'person' => $event->person,
+                    'c_address' => $event->c_address,
+                    'note' => $event->note,
+                    'payment_status' => $event->payment_status,
+                    'total' => $event->total,
+                    'advance' => $event->advance,
+                ]
+            ];
+        });
+        return view('admin.index', compact('events', 'status', 'paymentStatus'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'date' => 'required|date',
+            'c_name' => 'required|string|max:255', // Client name
+            //'c_mobile' => 'required|digits_between:10,15', // Client mobile number
+            // 'time' => 'required',
+            'status' => 'required|string', // Status of event
+        ]);
+
+        $event = Event::create([
+            'c_name' => $validated['c_name'],
+            'c_mobile' => $request['c_mobile'],
+            'date' => $validated['date'],
+            'time' => $request['time'],
+            'person' => $request['person'],
+            'c_address' => $request['c_address'],
+            'note' => $request['note'],
+            'payment_status' => $request['payment_status'],
+            'total' => $request['total'],
+            'advance' => $request['advance'],
+            'status' => $validated['status'],
+            'is_delete' => 0
+        ]);
+
+        return response()->json($event);
+    }
+
+    public function update(Request $request, Event $event)
+    {
+        $validated = $request->validate([
+            'date' => 'required|date',
+            'c_name' => 'required|string|max:255',
+            // 'c_mobile' => 'required|digits_between:10,15',
+            'status' => 'required|string',
+        ]);
+
+        $event->update([
+            'c_name' => $validated['c_name'],
+            'c_mobile' => $request['c_mobile'],
+            'date' => $validated['date'],
+            'time' => $request['time'],
+            'person' => $request['person'],
+            'c_address' => $request['c_address'],
+            'note' => $request['note'],
+            'payment_status' => $request['payment_status'],
+            'total' => $request['total'],
+            'advance' => $request['advance'],
+            'status' => $validated['status'],
+        ]);
+
+        // if ($validated['status'] == 'Confirmed') {
+        //     Event::whereDate('date', $validated['date'])
+        //         ->where('id', '!=', $event->id)
+        //         ->update(['is_delete' => 1]);
+        // }
+
+        return response()->json($event);
+    }
+
+    public function destroy(Event $event)
+    {
+        $event->delete();
+        return response()->json(['message' => 'Event deleted']);
+    }
+
+    public function destroyEvent(Event $event)
+    {
+        $event->delete();
+        return redirect()->back();
+    }
+
+    // public function bookedIndex()
+    // {
+    //     // $events = Event::where('is_delete',0)->where('status','Confirmed')->get();
+    //     $events = Event::where('is_delete', 0)->get();
+    //     return view('admin.booked.index', compact('events'));
+    // }
+
+    public function bookedIndex(Request $request)
+    {
+        $defaultFrom = now()->toDateString();
+        $defaultTo = now()->addDays(6)->toDateString();
+
+        $fromDate = $request->input('from_date', $defaultFrom);
+        $toDate = $request->input('to_date', $defaultTo);
+
+        $query = Event::where('is_delete', 0);
+
+        $query->whereBetween('date', [$fromDate, $toDate]);
+
+        // 🔍 Filter by name or mobile
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('c_name', 'like', "%{$search}%")
+                    ->orWhere('c_mobile', 'like', "%{$search}%");
+            });
+        }
+
+        // ✅ Get filtered results
+        $events = $query->orderBy('date', 'ASC')->get();
+
+        return view('admin.booked.index', compact('events'));
+    }
+
+    public function bookedEvent(Request $request)
+    {
+        $event = Event::find($request->id);
+
+        if ($event) {
+            // Update the status to the new status sent from the frontend
+            $event->status = $request->status;
+            $event->save();
+
+            return response()->json([
+                'success' => true,
+                'status' => $event->status == 'Confirmed' ? 'Confirmed' : 'Pending'
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Event not found!']);
+    }
+
+    public function editEvent($id)
+    {
+        $event = Event::find($id);
+
+        if (!$event) {
+            return response()->json(['success' => false, 'message' => 'Event not found']);
+        }
+
+        return response()->json(['success' => true, 'event' => $event]);
+    }
+
+
+    public function updateEvent(Request $request, $id)
+    {
+        $event = Event::find($id);
+
+        if (!$event) {
+            return response()->json(['success' => false, 'message' => 'Event not found']);
+        }
+
+        $event->update([
+            'date' => $request->date,
+            'time' => $request->time,
+            'c_name' => $request->c_name,
+            'c_mobile' => $request->c_mobile,
+            'status' => $request->status,
+            'person' => $request->person,
+            'c_address' => $request->c_address,
+            'note' => $request->note,
+            'payment_status' => $request->payment_status,
+            'total' => $request->total,
+            'advance' => $request->advance,
+        ]);
+
+        return response()->json(['success' => true, 'event' => $event]);
+    }
+}

@@ -119,6 +119,7 @@
                 <div class="form-group">
                   <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" name="date" id="date" readonly>
+                  <input type="hidden" id="dateValue">
                   <span class="invalid-feedback">Date is required.</span>
                 </div>
               </div>
@@ -215,6 +216,11 @@
 <script>
   var userRole = "Admin";
 
+  function formatDateForDisplay(date) {
+    const parts = date.split('-');
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+
   function resetValidation() {
     $('#eventForm .form-control').removeClass('is-invalid');
   }
@@ -222,6 +228,7 @@
   $(document).ready(function() {
     var calendar = new FullCalendar.Calendar($('#calendar')[0], {
       initialView: 'dayGridMonth',
+      initialDate: @json($initialDate),
       events: @json($events),
       dateClick: function(info) {
         const today = new Date().toISOString().split('T')[0];
@@ -246,7 +253,8 @@
         $('#eventModal').modal('show');
         $('#eventForm')[0].reset();
         $('#eventId').val('');
-        $('#date').val(selectedDate);
+        $('#date').val(formatDateForDisplay(selectedDate));
+        $('#dateValue').val(selectedDate);
         $('#c_name').val(info.event.extendedProps.c_name);
         $('#c_mobile').val(info.event.extendedProps.c_mobile);
         $('#c_address').val(info.event.extendedProps.c_address);
@@ -283,7 +291,8 @@
 
         $('#eventModal').modal('show');
         $('#eventId').val(info.event.id);
-        $('#date').val(eventDate);
+        $('#date').val(formatDateForDisplay(eventDate));
+        $('#dateValue').val(eventDate);
         $('#c_name').val(info.event.extendedProps.c_name); // Set client name
         $('#c_mobile').val(info.event.extendedProps.c_mobile); // Set client mobile number
         $('#c_address').val(info.event.extendedProps.c_address); // Set client mobile number
@@ -349,7 +358,7 @@
       var id = $('#eventId').val();
       var data = {
         _token: $('meta[name="_token"]').attr('content'),
-        date: $('#date').val(),
+        date: $('#dateValue').val(),
         c_name: $('#c_name').val(),
         time: $('#time').val(),
         c_mobile: $('#c_mobile').val(),
@@ -375,7 +384,9 @@
         success: function(response) {
           calendar.refetchEvents();
           $('#eventModal').modal('hide');
-          location.reload();
+          const savedDate = response.date || (response.event && response.event.date);
+          const month = savedDate.substring(0, 7);
+          window.location.href = `{{ route('admin.dashboard') }}?month=${encodeURIComponent(month)}`;
         },
         error: function(xhr) {
           alert(xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : 'An error occurred.');

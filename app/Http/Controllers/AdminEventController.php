@@ -18,6 +18,7 @@ class AdminEventController extends Controller
 
         $status = ['Confirmed' => 'Confirmed', 'Pending' => 'Pending'];
         $paymentStatus = ['Pending' => 'Pending', 'Done' => 'Done'];
+        $initialDate = $request->filled('month') ? $request->input('month') . '-01' : date('Y-m-d');
         $events = Event::where('is_delete', 0)->get()->map(function ($event) {
             return [
                 'id' => $event->id,
@@ -36,7 +37,7 @@ class AdminEventController extends Controller
                 ]
             ];
         });
-        return view('admin.index', compact('events', 'status', 'paymentStatus'));
+        return view('admin.index', compact('events', 'status', 'paymentStatus', 'initialDate'));
     }
 
     public function store(Request $request)

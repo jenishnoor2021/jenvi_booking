@@ -28,6 +28,7 @@ class AdminEventController extends Controller
                     'c_mobile' => $event->c_mobile,
                     'time' => $event->time,
                     'status' => $event->status,
+                    'order_type' => $event->order_type,
                     'person' => $event->person,
                     'c_address' => $event->c_address,
                     'note' => $event->note,
@@ -48,6 +49,7 @@ class AdminEventController extends Controller
             //'c_mobile' => 'required|digits_between:10,15', // Client mobile number
             // 'time' => 'required',
             'status' => 'required|string', // Status of event
+            'order_type' => 'required|in:personal,other',
         ]);
 
         $event = Event::create([
@@ -62,6 +64,7 @@ class AdminEventController extends Controller
             'total' => $request['total'],
             'advance' => $request['advance'],
             'status' => $validated['status'],
+            'order_type' => $validated['order_type'],
             'is_delete' => 0
         ]);
 
@@ -75,6 +78,7 @@ class AdminEventController extends Controller
             'c_name' => 'required|string|max:255',
             // 'c_mobile' => 'required|digits_between:10,15',
             'status' => 'required|string',
+            'order_type' => 'required|in:personal,other',
         ]);
 
         $event->update([
@@ -89,6 +93,7 @@ class AdminEventController extends Controller
             'total' => $request['total'],
             'advance' => $request['advance'],
             'status' => $validated['status'],
+            'order_type' => $validated['order_type'],
         ]);
 
         // if ($validated['status'] == 'Confirmed') {
@@ -121,15 +126,15 @@ class AdminEventController extends Controller
 
     public function bookedIndex(Request $request)
     {
-        $defaultFrom = now()->toDateString();
-        $defaultTo = now()->addDays(6)->toDateString();
-
-        $fromDate = $request->input('from_date', $defaultFrom);
-        $toDate = $request->input('to_date', $defaultTo);
-
         $query = Event::where('is_delete', 0);
 
-        $query->whereBetween('date', [$fromDate, $toDate]);
+        if ($request->filled('from_date')) {
+            $query->whereDate('date', '>=', $request->from_date);
+        }
+
+        if ($request->filled('to_date')) {
+            $query->whereDate('date', '<=', $request->to_date);
+        }
 
         // 🔍 Filter by name or mobile
         if ($request->filled('search')) {
@@ -140,8 +145,13 @@ class AdminEventController extends Controller
             });
         }
 
-        // ✅ Get filtered results
-        $events = $query->orderBy('date', 'ASC')->get();
+        // When no date filter is selected, show the current month first.
+        $monthStart = now()->startOfMonth()->toDateString();
+        $monthEnd = now()->endOfMonth()->toDateString();
+        $events = $query
+            ->orderByRaw('CASE WHEN date BETWEEN ? AND ? THEN 0 ELSE 1 END', [$monthStart, $monthEnd])
+            ->orderBy('date', 'ASC')
+            ->get();
 
         return view('admin.booked.index', compact('events'));
     }
@@ -190,6 +200,7 @@ class AdminEventController extends Controller
             'c_name' => $request->c_name,
             'c_mobile' => $request->c_mobile,
             'status' => $request->status,
+            'order_type' => $request->input('order_type', 'personal'),
             'person' => $request->person,
             'c_address' => $request->c_address,
             'note' => $request->note,

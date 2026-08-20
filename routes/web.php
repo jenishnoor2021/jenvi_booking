@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminFarmController;
 use App\Http\Controllers\AdminEventController;
+use App\Http\Controllers\AdminExpenceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +37,13 @@ Route::group(['middleware' => ['auth', 'usersession']], function () {
 
     // Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin');
     Route::get('/admin/dashboard', [AdminEventController::class, 'index'])->name('admin.dashboard');
+    Route::get('admin/expences', [AdminExpenceController::class, 'index'])->name('admin.expences.index');
+    Route::get('admin/expences/create', [AdminExpenceController::class, 'create'])->name('admin.expences.create');
+    Route::post('admin/expences', [AdminExpenceController::class, 'store'])->name('admin.expences.store');
+    Route::get('admin/expences/{expence}/edit', [AdminExpenceController::class, 'edit'])->name('admin.expences.edit');
+    Route::put('admin/expences/{expence}', [AdminExpenceController::class, 'update'])->name('admin.expences.update');
+    Route::delete('admin/expences/{expence}', [AdminExpenceController::class, 'destroy'])->name('admin.expences.destroy');
+    Route::delete('admin/expence-images/{image}', [AdminExpenceController::class, 'destroyImage'])->name('admin.expences.images.destroy');
 
     Route::get('/profile/{id}', [AdminController::class, 'profiledit'])->name('profile.edit');
     Route::post('/profile/update', [AdminController::class, 'profileUpdate'])->name('profile.update');

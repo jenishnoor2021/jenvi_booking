@@ -46,6 +46,314 @@
     .error {
       color: red;
     }
+
+    #eventModal .modal-dialog,
+    #editEventModal .modal-dialog {
+      width: min(920px, calc(100% - 32px));
+      margin: 24px auto;
+    }
+
+    #eventModal .modal-content,
+    #editEventModal .modal-content {
+      overflow: hidden;
+      border: 0;
+      border-radius: 14px;
+      box-shadow: 0 16px 45px rgba(15, 35, 55, 0.25);
+    }
+
+    #eventModal .modal-header,
+    #editEventModal .modal-header {
+      padding: 18px 24px;
+      color: #fff;
+      border: 0;
+      background: linear-gradient(135deg, #176b87, #2f9bb5);
+    }
+
+    #eventModal .modal-header .row,
+    #editEventModal .modal-header .row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin: 0;
+    }
+
+    #eventModal .modal-header .row>.col-md-6:first-child,
+    #editEventModal .modal-header .row>.col-md-6:first-child {
+      flex: 1;
+      width: auto;
+    }
+
+    #eventModal .modal-header .row>.col-md-6:last-child,
+    #editEventModal .modal-header .row>.col-md-6:last-child {
+      width: auto;
+      padding: 0;
+      text-align: right;
+    }
+
+    #eventModal .modal-title,
+    #editEventModal .modal-title {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    #eventModal .close,
+    #editEventModal .close {
+      color: #fff;
+      opacity: 0.85;
+      font-size: 25px;
+    }
+
+    #eventModal .modal-body,
+    #editEventModal .modal-body {
+      padding: 22px 24px 24px;
+      overflow: visible;
+      background: #f5f8fa;
+    }
+
+    #eventModal .form-group,
+    #editEventModal .form-group {
+      margin: 0 0 14px;
+    }
+
+    #eventModal .form-label,
+    #editEventModal .form-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #304553;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #eventModal .form-control,
+    #editEventModal .form-control {
+      height: 40px;
+      border: 1px solid #d5e0e6;
+      border-radius: 7px;
+      box-shadow: none;
+      background: #fff;
+    }
+
+    #eventModal textarea.form-control,
+    #editEventModal textarea.form-control {
+      height: auto;
+    }
+
+    #eventModal .form-control:focus,
+    #editEventModal .form-control:focus {
+      border-color: #2f9bb5;
+      box-shadow: 0 0 0 3px rgba(47, 155, 181, 0.14);
+    }
+
+    #eventModal .radio-inline,
+    #editEventModal .radio-inline {
+      display: inline-flex;
+      align-items: center;
+      width: auto;
+      white-space: nowrap;
+      margin: 0 8px 0 0;
+      padding: 9px 12px;
+      color: #425866;
+      border: 1px solid #d5e0e6;
+      border-radius: 7px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #eventModal .radio-inline input,
+    #editEventModal .radio-inline input {
+      position: static !important;
+      display: inline-block;
+      flex: 0 0 auto;
+      width: auto;
+      height: auto;
+      margin: 0 5px 0 0 !important;
+      vertical-align: middle;
+      accent-color: #176b87;
+    }
+
+    #eventModal .row[style],
+    #editEventModal .row[style] {
+      margin: 8px 0 0;
+      padding-top: 16px;
+      /* border-top: 1px solid #dce6eb; */
+    }
+
+    #eventModal .btn,
+    #editEventModal .btn {
+      min-width: 92px;
+      border-radius: 7px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+
+      #eventModal,
+      #editEventModal {
+        padding: 0 !important;
+        overflow-y: auto;
+      }
+
+      #eventModal .modal-dialog,
+      #editEventModal .modal-dialog {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+      }
+
+      #eventModal .modal-content,
+      #editEventModal .modal-content {
+        min-height: 100vh;
+        border-radius: 0;
+      }
+
+      #eventModal .modal-header,
+      #editEventModal .modal-header {
+        padding: 15px 18px;
+      }
+
+      #eventModal .modal-body,
+      #editEventModal .modal-body {
+        padding: 10px 10px 12px;
+      }
+
+      #eventModal .modal-body .row,
+      #editEventModal .modal-body .row {
+        margin-left: -5px;
+        margin-right: -5px;
+      }
+
+      #eventModal .modal-body .row.g-3,
+      #editEventModal .modal-body .row.g-3 {
+        display: flex;
+        flex-wrap: wrap;
+        row-gap: 0;
+      }
+
+      #eventModal .modal-body .col-md-6,
+      #editEventModal .modal-body .col-md-6 {
+        width: 50%;
+        padding-left: 5px;
+        padding-right: 5px;
+      }
+
+      #eventModal .modal-body .col-md-12,
+      #editEventModal .modal-body .col-md-12 {
+        width: 100%;
+        padding-left: 5px;
+        padding-right: 5px;
+      }
+
+      #eventModal .form-group,
+      #editEventModal .form-group {
+        margin-top: 0;
+        margin-bottom: 2px;
+      }
+
+      #eventModal .form-label,
+      #editEventModal .form-label {
+        margin-bottom: 4px;
+        font-size: 12px;
+      }
+
+      #eventModal .form-control,
+      #editEventModal .form-control {
+        height: 40px;
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+
+      #eventModal textarea.form-control,
+      #editEventModal textarea.form-control {
+        height: 64px;
+        resize: vertical;
+      }
+
+      #eventModal .radio-inline,
+      #editEventModal .radio-inline {
+        display: inline-flex;
+        width: auto;
+        max-width: 100%;
+        margin: 0 3px 0 0;
+        padding: 5px 6px;
+        font-size: 11px;
+      }
+
+      #eventModal .row.g-3>div:nth-child(1),
+      #editEventModal .row.g-3>div:nth-child(1) {
+        order: 1;
+        width: 100%;
+      }
+
+      #eventModal .row.g-3>div:nth-child(2),
+      #editEventModal .row.g-3>div:nth-child(2) {
+        order: 2;
+      }
+
+      #eventModal .row.g-3>div:nth-child(4),
+      #editEventModal .row.g-3>div:nth-child(4) {
+        order: 3;
+      }
+
+      #eventModal .row.g-3>div:nth-child(3),
+      #editEventModal .row.g-3>div:nth-child(3) {
+        order: 4;
+      }
+
+      #eventModal .row.g-3>div:nth-child(6),
+      #editEventModal .row.g-3>div:nth-child(6) {
+        order: 5;
+      }
+
+      #eventModal .row.g-3>div:nth-child(5),
+      #editEventModal .row.g-3>div:nth-child(5) {
+        order: 6;
+        width: 100%;
+      }
+
+      #eventModal .row.g-3>div:nth-child(8),
+      #editEventModal .row.g-3>div:nth-child(8) {
+        order: 7;
+      }
+
+      #eventModal .row.g-3>div:nth-child(9),
+      #editEventModal .row.g-3>div:nth-child(9) {
+        order: 8;
+      }
+
+      #eventModal .row.g-3>div:nth-child(7),
+      #editEventModal .row.g-3>div:nth-child(7) {
+        order: 9;
+        width: 100%;
+      }
+
+      #eventModal .row.g-3>div:nth-child(10),
+      #editEventModal .row.g-3>div:nth-child(10) {
+        order: 10;
+      }
+
+      #eventModal .row.g-3>div:nth-child(11),
+      #editEventModal .row.g-3>div:nth-child(11) {
+        order: 11;
+      }
+
+      #eventModal .row.g-3>div:nth-child(12),
+      #editEventModal .row.g-3>div:nth-child(12) {
+        order: 12;
+        width: 100%;
+      }
+
+      #eventModal .row[style],
+      #editEventModal .row[style] {
+        padding-top: 6px;
+      }
+
+      #eventModal .row[style],
+      #editEventModal .row[style] {
+        margin-top: 2px;
+      }
+    }
   </style>
 
   @yield('style')
@@ -147,7 +455,8 @@
         <ul class="sidebar-menu" data-widget="tree">
           <li class="header">MAIN NAVIGATION</li>
           <li class="{{ (request()->segment(2) == 'dashboard') ? 'active' : '' }}"><a href="/admin/dashboard"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a></li>
-          <li class="{{ (request()->segment(1) == 'booked') ? 'active' : '' }}"><a href="/admin/booked"><i class="fa fa-dashboard"></i> <span>Booked List</span></a></li>
+          <li class="{{ (request()->segment(2) == 'booked') ? 'active' : '' }}"><a href="/admin/booked"><i class="fa fa-dashboard"></i> <span>Booked List</span></a></li>
+          <li class="{{ (request()->segment(2) == 'expences') ? 'active' : '' }}"><a href="{{ route('admin.expences.index') }}"><i class="fa fa-money"></i> <span>Expenses</span></a></li>
           <!-- <li class="{{ (request()->segment(1) == 'profile') ? 'active' : '' }}"><a href="/profile/{{Session::get('user')['id']}}"><i class="fa fa-dashboard"></i><span>Change password</span></a></li> -->
           <!-- <li class="nav-item">
             <a class="nav-link" href="/profile/{{Session::get('user')['id']}}">

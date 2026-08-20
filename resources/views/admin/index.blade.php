@@ -10,7 +10,17 @@
 
   .background-warning {
     background: orange;
+    color: black !important;
+  }
+
+  .background-other-confirmed {
+    background: magenta;
     color: white !important;
+  }
+
+  .background-other-pending {
+    background: cyan;
+    color: black !important;
   }
 
   .form-group {
@@ -47,19 +57,55 @@
   }
 
   @media (max-width: 768px) {
+    .content-wrapper {
+      min-height: 100vh !important;
+    }
+
+    #calendar {
+      min-height: calc(100vh - 170px);
+      margin: 10px 0;
+    }
+
+    #calendar .fc-view-harness {
+      min-height: calc(100vh - 280px);
+    }
+
     .fc .fc-toolbar {
-      flex-direction: column;
-      align-items: start;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .fc-toolbar-chunk {
-      margin-bottom: 10px;
+      margin-bottom: 0;
+    }
+
+    .fc .fc-toolbar-title {
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .fc .fc-button {
+      padding: 5px 8px;
+      font-size: 12px;
     }
   }
 
   .fc-event {
+    max-width: 100%;
+    overflow: hidden;
     cursor: pointer !important;
     transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+
+  .fc-event-main {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-sizing: border-box;
   }
 
   .fc-event:hover {
@@ -111,7 +157,12 @@
               <div class="col-md-6">
                 <div class="form-group">
                   <label for="c_name" class="form-label">Client Name <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" name="c_name" id="c_name">
+                  <input type="text" class="form-control" name="c_name" id="c_name" list="clientNameSuggestions" autocomplete="off">
+                  <datalist id="clientNameSuggestions">
+                    @foreach($events->pluck('extendedProps.c_name')->filter()->unique()->sort() as $clientName)
+                    <option value="{{ $clientName }}"></option>
+                    @endforeach
+                  </datalist>
                   <span class="invalid-feedback">Client name is required.</span>
                 </div>
               </div>
@@ -126,7 +177,12 @@
               <div class="col-md-6">
                 <div class="form-group">
                   <label for="c_mobile" class="form-label">Client mobile No: </label>
-                  <input type="number" class="form-control" name="c_mobile" id="c_mobile">
+                  <input type="tel" class="form-control" name="c_mobile" id="c_mobile" list="clientMobileSuggestions" autocomplete="off" inputmode="numeric">
+                  <datalist id="clientMobileSuggestions">
+                    @foreach($events->pluck('extendedProps.c_mobile')->filter()->unique()->sort() as $clientMobile)
+                    <option value="{{ $clientMobile }}"></option>
+                    @endforeach
+                  </datalist>
                   <span id="invalid_mobile" class="invalid-feedback">Mobile number is required.</span>
                 </div>
               </div>
@@ -140,7 +196,7 @@
               <div class="col-md-12">
                 <div class="form-group">
                   <label for="c_address" class="form-label">Client Address</label>
-                  <input type="text" class="form-control" name="c_address" id="c_address">
+                  <textarea class="form-control" name="c_address" id="c_address" rows="2"></textarea>
                 </div>
               </div>
               <div class="col-md-6">
@@ -152,7 +208,16 @@
               <div class="col-md-6">
                 <div class="form-group">
                   <label for="note" class="form-label">Note</label>
-                  <input type="text" class="form-control" name="note" id="note">
+                  <textarea class="form-control" name="note" id="note" rows="2"></textarea>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="form-label">Order Type</label>
+                  <div>
+                    <label class="radio-inline"><input type="radio" name="order_type" value="personal" checked> Personal Order</label>
+                    <label class="radio-inline"><input type="radio" name="order_type" value="other"> Go with Other</label>
+                  </div>
                 </div>
               </div>
               <div class="col-md-6">
@@ -265,9 +330,12 @@
         // Use the agent's username as the title of the event
         var agentName = info.event.extendedProps.c_name || 'Unknown Agent';
         var booked = info.event.extendedProps.status;
-        var bgColorClass = (booked === 'Confirmed') ? 'background-success' : 'background-warning';
+        var orderType = info.event.extendedProps.order_type || 'personal';
+        var bgColorClass = orderType === 'other' ?
+          (booked === 'Confirmed' ? 'background-other-confirmed' : 'background-other-pending') :
+          (booked === 'Confirmed' ? 'background-success' : 'background-warning');
         return {
-          html: `<div class="fc-event-main ${bgColorClass} p-2 rounded">${agentName}</div>`
+          html: `<div class="fc-event-main ${bgColorClass} p-2 rounded" title="${agentName}">${agentName}</div>`
         };
       },
       dayCellDidMount: function(info) {
@@ -297,6 +365,7 @@
         $('#c_mobile').val(info.event.extendedProps.c_mobile); // Set client mobile number
         $('#c_address').val(info.event.extendedProps.c_address); // Set client mobile number
         $('#status').val(info.event.extendedProps.status); // Set event status
+        $('input[name="order_type"][value="' + (info.event.extendedProps.order_type || 'personal') + '"]').prop('checked', true);
         $('#time').val(info.event.extendedProps.time); // Set event time
         $('#person').val(info.event.extendedProps.person); // Set event person
         $('#note').val(info.event.extendedProps.note); // Set event note
@@ -364,6 +433,7 @@
         c_mobile: $('#c_mobile').val(),
         c_address: $('#c_address').val(),
         status: $('#status').val(),
+        order_type: $('input[name="order_type"]:checked').val(),
         person: $('#person').val(),
         note: $('#note').val(),
         payment_status: $('#payment_status').val(),

@@ -99,14 +99,14 @@
                         <form method="GET" action="{{ route('admin.booked.index') }}" id="filterForm" class="form-inline">
                            <div class="form-group mr-2">
                               <label for="from_date">From:</label>
-                              <input type="date" name="from_date" id="from_date" class="form-control ml-2"
-                                 value="{{ old('from_date', request('from_date') ?? now()->toDateString()) }}">
+                              <input type="text" name="from_date" id="from_date" class="form-control ml-2"
+                                 value="{{ old('from_date', request('from_date')) }}" placeholder="start date">
                            </div>
 
                            <div class="form-group mr-2">
                               <label for="to_date">To:</label>
-                              <input type="date" name="to_date" id="to_date" class="form-control ml-2"
-                                 value="{{ old('to_date', request('to_date') ?? now()->addDays(6)->toDateString()) }}">
+                              <input type="text" name="to_date" id="to_date" class="form-control ml-2"
+                                 value="{{ old('to_date', request('to_date')) }}" placeholder="end date">
                            </div>
 
                            <div class="form-group mr-2">
@@ -259,7 +259,7 @@
                         </div>
                         <div class="col-md-6">
                            <div class="form-group">
-                              <label for="c_mobile" class="form-label">Client mobile No:<span class="text-danger">*</span></label>
+                              <label for="c_mobile" class="form-label">Client mobile No:</label>
                               <input type="number" class="form-control" name="c_mobile" id="edit_c_mobile">
                               <span id="invalid_mobile" class="invalid-feedback">Mobile number is required.</span>
                            </div>
@@ -274,7 +274,7 @@
                         <div class="col-md-12">
                            <div class="form-group">
                               <label for="c_address" class="form-label">Client Address</label>
-                              <input type="text" class="form-control" name="c_address" id="edit_c_address">
+                              <textarea class="form-control" name="c_address" id="edit_c_address" rows="2"></textarea>
                            </div>
                         </div>
                         <div class="col-md-6">
@@ -286,7 +286,16 @@
                         <div class="col-md-6">
                            <div class="form-group">
                               <label for="note" class="form-label">Note</label>
-                              <input type="text" class="form-control" name="note" id="edit_note">
+                              <textarea class="form-control" name="note" id="edit_note" rows="2"></textarea>
+                           </div>
+                        </div>
+                        <div class="col-md-6">
+                           <div class="form-group">
+                              <label class="form-label">Order Type</label>
+                              <div>
+                                 <label class="radio-inline"><input type="radio" name="edit_order_type" value="personal" checked> Personal Order</label>
+                                 <label class="radio-inline"><input type="radio" name="edit_order_type" value="other"> Go with Other</label>
+                              </div>
                            </div>
                         </div>
                         <div class="col-md-6">
@@ -414,6 +423,7 @@
                $('#edit_time').val(e.time);
                $('#edit_c_name').val(e.c_name);
                $('#edit_c_mobile').val(e.c_mobile);
+               $('input[name="edit_order_type"][value="' + (e.order_type || 'personal') + '"]').prop('checked', true);
                $('#edit_c_address').val(e.c_address);
                $('#edit_status').val(e.status);
                $('#edit_note').val(e.note);
@@ -443,7 +453,7 @@
 
       $('#editEventForm .form-control').removeClass('is-invalid');
 
-      const requiredFields = ['#edit_c_name', '#edit_c_mobile', '#edit_date'];
+      const requiredFields = ['#edit_c_name', '#edit_date'];
       requiredFields.forEach(function(field) {
          const input = $(field);
          if (!input.val().trim()) {
@@ -455,9 +465,9 @@
       // Optional mobile validation
       const mobile = $('#edit_c_mobile').val().trim();
       if (!mobile) {
-         $('#edit_c_mobile').addClass('is-invalid');
-         $('#invalid_mobile').text('Mobile number is required.');
-         hasError = true;
+         // $('#edit_c_mobile').addClass('is-invalid');
+         // $('#invalid_mobile').text('Mobile number is required.');
+         // hasError = true;
       } else if (mobile.length !== 10) {
          $('#edit_c_mobile').addClass('is-invalid');
          $('#invalid_mobile').text('Enter 10 digits only.');
@@ -478,6 +488,7 @@
          time: $('#edit_time').val(),
          c_name: $('#edit_c_name').val(),
          c_mobile: $('#edit_c_mobile').val(),
+         order_type: $('input[name="edit_order_type"]:checked').val(),
          person: $('#edit_person').val(),
          c_address: $('#edit_c_address').val(),
          note: $('#edit_note').val(),

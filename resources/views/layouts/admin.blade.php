@@ -11,8 +11,6 @@
   <link rel="icon" type="image/png" sizes="32x32" href="{{asset('/images/favicon.ico')}}">
   <!-- Bootstrap 3.3.7 -->
   <link rel="stylesheet" href="{{asset('bower_components/bootstrap/dist/css/bootstrap.min.css')}}">
-  <!-- DataTables -->
-  <link rel="stylesheet" href="{{asset('/bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css')}}">
   <!-- Font Awesome -->
   <link rel="stylesheet" href="{{asset('bower_components/font-awesome/css/font-awesome.min.css')}}">
   <!-- Ionicons -->
@@ -702,9 +700,6 @@
   <script src="{{asset('bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js')}}"></script>
   <!-- Bootstrap WYSIHTML5 -->
   <script src="{{asset('plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js')}}"></script>
-  <!-- DataTables -->
-  <script src="{{asset('/bower_components/datatables.net/js/jquery.dataTables.min.js')}}"></script>
-  <script src="{{asset('/bower_components/datatables.net-bs/js/dataTables.bootstrap.min.js')}}"></script>
   <!-- Slimscroll -->
   <script src="{{asset('bower_components/jquery-slimscroll/jquery.slimscroll.min.js')}}"></script>
   <!-- FastClick -->
@@ -717,13 +712,7 @@
   <script src="{{asset('js/demo.js')}}"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/jquery.validate.min.js"></script>
 
-  <script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js"></script>
   @yield('script')
-  <script>
-    $(document).ready(function() {
-      $("#diamondtable").DataTable();
-    });
-  </script>
 </body>
 
 </html>

@@ -65,6 +65,104 @@
       visibility: visible !important;
       /* Show message without affecting layout */
    }
+
+   .booking-filter {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+   }
+
+   .booking-filter .form-group {
+      margin: 0;
+   }
+
+   .booking-filter .date-range {
+      display: flex;
+      flex: 1 1 420px;
+      gap: 10px;
+   }
+
+   .booking-filter .date-field {
+      flex: 1 1 0;
+      min-width: 0;
+   }
+
+   .booking-filter .date-field .form-control {
+      width: 100%;
+   }
+
+   .booking-filter .search-field {
+      flex: 1 1 220px;
+   }
+
+   .booking-filter .search-field .form-control {
+      width: 100%;
+   }
+
+   .datepicker-dropdown {
+      z-index: 1060 !important;
+      min-width: 218px;
+   }
+
+   .booking-pagination {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 15px;
+   }
+
+   .booking-pagination .pagination {
+      display: inline-flex;
+      padding-left: 0;
+      margin: 0;
+   }
+
+   .booking-pagination .pagination>li>a,
+   .booking-pagination .pagination>li>span {
+      min-width: 36px;
+      padding: 6px 10px;
+      text-align: center;
+   }
+
+   .booking-pagination .pagination>li+li>a,
+   .booking-pagination .pagination>li+li>span {
+      margin-left: -1px;
+   }
+
+   @media (max-width: 480px) {
+      .booking-pagination {
+         justify-content: center;
+         overflow-x: auto;
+      }
+   }
+
+   @media (max-width: 480px) {
+      .booking-filter {
+         align-items: stretch;
+      }
+
+      .booking-filter .date-range {
+         flex-basis: 100%;
+         gap: 8px;
+      }
+
+      .booking-filter .date-field label {
+         display: block;
+         margin-bottom: 4px;
+      }
+
+      .booking-filter .date-field .form-control {
+         margin-left: 0;
+      }
+
+      .booking-filter .search-field {
+         flex-basis: 100%;
+      }
+
+      .booking-filter .btn {
+         flex: 1 1 0;
+      }
+   }
 </style>
 @endsection
 @section('content')
@@ -96,25 +194,27 @@
                   <div class="col-md-9">
 
                      <div class="box-header with-border mb-3">
-                        <form method="GET" action="{{ route('admin.booked.index') }}" id="filterForm" class="form-inline">
-                           <div class="form-group mr-2">
-                              <label for="from_date">From:</label>
-                              <input type="text" name="from_date" id="from_date" class="form-control ml-2"
-                                 value="{{ old('from_date', request('from_date')) }}" placeholder="start date">
+                        <form method="GET" action="{{ route('admin.booked.index') }}" id="filterForm" class="booking-filter">
+                           <div class="date-range">
+                              <div class="form-group date-field">
+                                 <label for="from_date">From:</label>
+                                 <input type="text" name="from_date" id="from_date" class="form-control ml-2"
+                                    value="{{ old('from_date', request('from_date')) }}" placeholder="start date" autocomplete="off">
+                              </div>
+
+                              <div class="form-group date-field">
+                                 <label for="to_date">To:</label>
+                                 <input type="text" name="to_date" id="to_date" class="form-control ml-2"
+                                    value="{{ old('to_date', request('to_date')) }}" placeholder="end date" autocomplete="off">
+                              </div>
                            </div>
 
-                           <div class="form-group mr-2">
-                              <label for="to_date">To:</label>
-                              <input type="text" name="to_date" id="to_date" class="form-control ml-2"
-                                 value="{{ old('to_date', request('to_date')) }}" placeholder="end date">
-                           </div>
-
-                           <div class="form-group mr-2">
+                           <div class="form-group search-field">
                               <input type="text" name="search" id="search" class="form-control"
                                  placeholder="Search name or mobile" value="{{ request('search') }}">
                            </div>
 
-                           <button type="submit" class="btn btn-primary mr-2">Filter</button>
+                           <button type="submit" class="btn btn-primary">Filter</button>
                            <a href="{{ route('admin.booked.index') }}" class="btn btn-secondary">Reset</a>
                         </form>
                      </div>
@@ -126,7 +226,7 @@
                <!-- /.box-header -->
                <div class="box-body" style="overflow-x:auto;margin-top:15px">
                   @if(count($events)>0)
-                  <table id="diamondtable" class="table table-bordered table-striped">
+                  <table class="table table-bordered table-striped">
                      <thead class="bg-primary">
                         <tr>
                            <th>Action</th>
@@ -209,6 +309,11 @@
                         @endforeach
                      </tbody>
                   </table>
+                  @if($events->hasPages())
+                  <div class="booking-pagination">
+                     {{ $events->links() }}
+                  </div>
+                  @endif
                   @else
                   <p class="text-danger">No record Found</p>
                   @endif
@@ -531,7 +636,9 @@
       $('#from_date, #to_date').datepicker({
          format: 'yyyy-mm-dd',
          todayHighlight: true,
-         autoclose: true
+         autoclose: true,
+         container: 'body',
+         orientation: 'auto'
       }).on('focus', function() {
          $(this).datepicker('show');
       });

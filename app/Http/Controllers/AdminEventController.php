@@ -151,7 +151,8 @@ class AdminEventController extends Controller
         $events = $query
             ->orderByRaw('CASE WHEN date BETWEEN ? AND ? THEN 0 ELSE 1 END', [$monthStart, $monthEnd])
             ->orderBy('date', 'ASC')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.booked.index', compact('events'));
     }

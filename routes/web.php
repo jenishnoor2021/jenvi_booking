@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminFarmController;
 use App\Http\Controllers\AdminEventController;
@@ -32,6 +33,12 @@ Route::get('/', function () {
 // Route::get('/logout', 'Auth\LoginController@logout');
 Route::post('/login', [AdminController::class, 'login'])->name('login');
 Route::get('/logout', [AdminController::class, 'logout'])->name('logout');
+
+Route::get('storage/expences/{filename}', function ($filename) {
+    abort_unless(Storage::disk('public')->exists('expences/' . $filename), 404);
+
+    return response()->file(Storage::disk('public')->path('expences/' . $filename));
+});
 
 Route::group(['middleware' => ['auth', 'usersession']], function () {
 

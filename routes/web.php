@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminFarmController;
 use App\Http\Controllers\AdminEventController;
 use App\Http\Controllers\AdminExpenceController;
+use App\Http\Controllers\AdminPaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,6 +52,13 @@ Route::group(['middleware' => ['auth', 'usersession']], function () {
     Route::put('admin/expences/{expence}', [AdminExpenceController::class, 'update'])->name('admin.expences.update');
     Route::delete('admin/expences/{expence}', [AdminExpenceController::class, 'destroy'])->name('admin.expences.destroy');
     Route::delete('admin/expence-images/{image}', [AdminExpenceController::class, 'destroyImage'])->name('admin.expences.images.destroy');
+
+    Route::get('admin/payments', [AdminPaymentController::class, 'index'])->name('admin.payments.index');
+    Route::get('admin/payments/{event}', [AdminPaymentController::class, 'show'])->name('admin.payments.show');
+    Route::put('admin/payments/{event}/total', [AdminPaymentController::class, 'updateTotal'])->name('admin.payments.total.update');
+    Route::post('admin/payments/{event}', [AdminPaymentController::class, 'store'])->name('admin.payments.store');
+    Route::put('admin/payments/{event}/{payment}', [AdminPaymentController::class, 'update'])->name('admin.payments.update');
+    Route::delete('admin/payments/{event}/{payment}', [AdminPaymentController::class, 'destroy'])->name('admin.payments.destroy');
 
     Route::get('/profile/{id}', [AdminController::class, 'profiledit'])->name('profile.edit');
     Route::post('/profile/update', [AdminController::class, 'profileUpdate'])->name('profile.update');

@@ -60,13 +60,24 @@ class AdminEventController extends Controller
             'person' => $request['person'],
             'c_address' => $request['c_address'],
             'note' => $request['note'],
-            'payment_status' => $request['payment_status'],
+            'payment_status' => 'Pending',
             'total' => $request['total'],
             'advance' => $request['advance'],
             'status' => $validated['status'],
             'order_type' => $validated['order_type'],
             'is_delete' => 0
         ]);
+
+        if ((float) ($request['advance'] ?? 0) > 0) {
+            $event->payments()->create([
+                'amount' => $request['advance'],
+                'payment_type' => 'advance',
+                'payment_method' => 'other',
+                'payment_date' => now()->toDateString(),
+                'reference' => 'Recorded during booking',
+            ]);
+            $event->refreshPaymentStatus();
+        }
 
         return response()->json($event);
     }
@@ -89,12 +100,13 @@ class AdminEventController extends Controller
             'person' => $request['person'],
             'c_address' => $request['c_address'],
             'note' => $request['note'],
-            'payment_status' => $request['payment_status'],
             'total' => $request['total'],
             'advance' => $request['advance'],
             'status' => $validated['status'],
             'order_type' => $validated['order_type'],
         ]);
+
+        $event->refreshPaymentStatus();
 
         // if ($validated['status'] == 'Confirmed') {
         //     Event::whereDate('date', $validated['date'])
@@ -205,10 +217,11 @@ class AdminEventController extends Controller
             'person' => $request->person,
             'c_address' => $request->c_address,
             'note' => $request->note,
-            'payment_status' => $request->payment_status,
             'total' => $request->total,
             'advance' => $request->advance,
         ]);
+
+        $event->refreshPaymentStatus();
 
         return response()->json(['success' => true, 'event' => $event]);
     }

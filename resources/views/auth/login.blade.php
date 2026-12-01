@@ -53,7 +53,7 @@
       <form action="{{route('login')}}" method="POST">
         @csrf
         <div class="form-group has-feedback">
-          <input type="text" name="username" class="form-control" placeholder="Username" required>
+          <input type="text" name="username" value="{{ old('username') }}" class="form-control" placeholder="Username" required>
           <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
         </div>
         <div class="form-group has-feedback">
@@ -97,6 +97,68 @@
         passwordInput.type = "password";
       }
     });
+
+    (function() {
+      var lastRefreshedAt = Date.now();
+      var isRefreshing = false;
+      var STALE_AFTER_MS = 60 * 1000;
+
+      function refreshCsrfToken(force) {
+        if (isRefreshing) {
+          return;
+        }
+        if (!force && (Date.now() - lastRefreshedAt) < STALE_AFTER_MS) {
+          return;
+        }
+
+        isRefreshing = true;
+        fetch("{{ route('csrf.token') }}", {
+          method: "GET",
+          cache: "no-store",
+          credentials: "same-origin",
+          headers: {
+            "Accept": "application/json"
+          }
+        })
+          .then(function(response) {
+            if (!response.ok) {
+              return null;
+            }
+            return response.json();
+          })
+          .then(function(data) {
+            if (data && data.token) {
+              var tokenInput = document.querySelector('form input[name="_token"]');
+              if (tokenInput) {
+                tokenInput.value = data.token;
+              }
+              lastRefreshedAt = Date.now();
+            }
+          })
+          .catch(function() {
+            // Ignore transient network errors; server-side 419 handler will still recover cleanly.
+          })
+          .finally(function() {
+            isRefreshing = false;
+          });
+      }
+
+      window.addEventListener("pageshow", function(event) {
+        if (event.persisted) {
+          refreshCsrfToken(true);
+        }
+      });
+
+      document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "visible") {
+          refreshCsrfToken(false);
+        }
+      });
+
+      window.addEventListener("focus", function() {
+        refreshCsrfToken(false);
+      });
+    })();
   </script>
 
 </body>

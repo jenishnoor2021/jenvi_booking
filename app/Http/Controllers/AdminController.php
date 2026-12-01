@@ -25,6 +25,7 @@ class AdminController extends Controller
         } else {
             if ($user->is_active == 1) {
                 Auth::loginUsingId($user->id);
+                $req->session()->regenerate();
                 $req->session()->put('user', $user);
                 return redirect('/admin/dashboard');
             } else {
@@ -36,6 +37,8 @@ class AdminController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
         return redirect('/');
     }
 

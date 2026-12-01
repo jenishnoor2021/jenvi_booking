@@ -21,8 +21,20 @@ use App\Http\Controllers\AdminPaymentController;
  */
 
 Route::get('/', function () {
-    return view('auth.login');
+    return response()
+        ->view('auth.login')
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        ->header('Pragma', 'no-cache')
+        ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
 })->name('admin.login');
+
+Route::get('/csrf-token', function () {
+    return response()
+        ->json(['token' => csrf_token()])
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        ->header('Pragma', 'no-cache')
+        ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+})->name('csrf.token');
 
 //  for admin registration below comment uncomment karvi and above auth.login ne comment karvi
 // Route::get('/', function () {

@@ -68,6 +68,7 @@ Route::group(['middleware' => ['auth', 'usersession']], function () {
     Route::get('admin/payments', [AdminPaymentController::class, 'index'])->name('admin.payments.index');
     Route::get('admin/payments/{event}', [AdminPaymentController::class, 'show'])->name('admin.payments.show');
     Route::put('admin/payments/{event}/total', [AdminPaymentController::class, 'updateTotal'])->name('admin.payments.total.update');
+    Route::put('admin/payments/{event}/status', [AdminPaymentController::class, 'updateStatus'])->name('admin.payments.status.update');
     Route::post('admin/payments/{event}', [AdminPaymentController::class, 'store'])->name('admin.payments.store');
     Route::put('admin/payments/{event}/{payment}', [AdminPaymentController::class, 'update'])->name('admin.payments.update');
     Route::delete('admin/payments/{event}/{payment}', [AdminPaymentController::class, 'destroy'])->name('admin.payments.destroy');

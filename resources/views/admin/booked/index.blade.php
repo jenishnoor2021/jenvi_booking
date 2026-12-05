@@ -513,6 +513,19 @@
 </script>
 
 <script>
+   function setEditPaymentStatusSelect($select, value) {
+      $select.find('option[data-dynamic="true"]').remove();
+      const resolved = value || 'Pending';
+      if ($select.find('option').filter(function() { return this.value === resolved; }).length === 0) {
+         $select.append($('<option>', {
+            value: resolved,
+            text: resolved,
+            'data-dynamic': 'true'
+         }));
+      }
+      $select.val(resolved);
+   }
+
    // 🟢 FETCH Event Data
    $(document).on('click', '.btn-edit', function() {
       const id = $(this).data('id');
@@ -532,7 +545,7 @@
                $('#edit_c_address').val(e.c_address);
                $('#edit_status').val(e.status);
                $('#edit_note').val(e.note);
-               $('#edit_payment_status').val(e.payment_status);
+               setEditPaymentStatusSelect($('#edit_payment_status'), e.payment_status);
                $('#edit_person').val(e.person);
                $('#edit_total').val(e.total);
                $('#edit_advance').val(e.advance);

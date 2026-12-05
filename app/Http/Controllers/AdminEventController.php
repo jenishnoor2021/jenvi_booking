@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\Event;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AdminEventController extends Controller
 {
@@ -19,6 +20,7 @@ class AdminEventController extends Controller
         $status = ['Confirmed' => 'Confirmed', 'Pending' => 'Pending'];
         $paymentStatus = ['Pending' => 'Pending', 'Done' => 'Done'];
         $initialDate = $request->filled('month') ? $request->input('month') . '-01' : date('Y-m-d');
+        $dashboardSummary = Event::orderSummaryStats(Carbon::today()->toDateString());
         $events = Event::where('is_delete', 0)->get()->map(function ($event) {
             return [
                 'id' => $event->id,
@@ -38,7 +40,7 @@ class AdminEventController extends Controller
                 ]
             ];
         });
-        return view('admin.index', compact('events', 'status', 'paymentStatus', 'initialDate'));
+        return view('admin.index', compact('events', 'status', 'paymentStatus', 'initialDate', 'dashboardSummary'));
     }
 
     public function store(Request $request)
@@ -50,7 +52,12 @@ class AdminEventController extends Controller
             // 'time' => 'required',
             'status' => 'required|string', // Status of event
             'order_type' => 'required|in:personal,other',
+            'payment_status' => 'nullable|string|max:50',
+            'total' => 'nullable|numeric|min:0',
+            'advance' => 'nullable|numeric|min:0',
         ]);
+
+        $paymentStatus = $this->resolvePaymentStatus($request);
 
         $event = Event::create([
             'c_name' => $validated['c_name'],
@@ -60,9 +67,9 @@ class AdminEventController extends Controller
             'person' => $request['person'],
             'c_address' => $request['c_address'],
             'note' => $request['note'],
-            'payment_status' => 'Pending',
-            'total' => $request['total'],
-            'advance' => $request['advance'],
+            'payment_status' => $paymentStatus,
+            'total' => $validated['total'] ?? null,
+            'advance' => $validated['advance'] ?? 0,
             'status' => $validated['status'],
             'order_type' => $validated['order_type'],
             'is_delete' => 0
@@ -76,7 +83,9 @@ class AdminEventController extends Controller
                 'payment_date' => now()->toDateString(),
                 'reference' => 'Recorded during booking',
             ]);
-            $event->refreshPaymentStatus();
+            if ($paymentStatus === 'Pending') {
+                $event->refreshPaymentStatus();
+            }
         }
 
         return response()->json($event);
@@ -90,7 +99,18 @@ class AdminEventController extends Controller
             // 'c_mobile' => 'required|digits_between:10,15',
             'status' => 'required|string',
             'order_type' => 'required|in:personal,other',
+            'payment_status' => 'nullable|string|max:50',
+            'total' => 'nullable|numeric|min:0',
+            'advance' => 'nullable|numeric|min:0',
         ]);
+
+        $paid = (float) $event->payments()->sum('amount');
+        $newTotal = (float) ($validated['total'] ?? 0);
+        if ($paid > 0 && ($newTotal + 0.009) < $paid) {
+            throw ValidationException::withMessages([
+                'total' => 'Order total cannot be less than the total amount already paid (' . number_format($paid, 2) . ').',
+            ]);
+        }
 
         $event->update([
             'c_name' => $validated['c_name'],
@@ -100,13 +120,16 @@ class AdminEventController extends Controller
             'person' => $request['person'],
             'c_address' => $request['c_address'],
             'note' => $request['note'],
-            'total' => $request['total'],
-            'advance' => $request['advance'],
+            'payment_status' => $this->resolvePaymentStatus($request, $event),
+            'total' => $validated['total'] ?? null,
+            'advance' => $request->has('advance') ? ($validated['advance'] ?? 0) : $event->advance,
             'status' => $validated['status'],
             'order_type' => $validated['order_type'],
         ]);
 
-        $event->refreshPaymentStatus();
+        if ($paid > 0 && ($newTotal - $paid) > 0.009 && in_array($event->payment_status, ['Done', 'Fully Paid'], true)) {
+            $event->refreshPaymentStatus();
+        }
 
         // if ($validated['status'] == 'Confirmed') {
         //     Event::whereDate('date', $validated['date'])
@@ -217,12 +240,21 @@ class AdminEventController extends Controller
             'person' => $request->person,
             'c_address' => $request->c_address,
             'note' => $request->note,
+            'payment_status' => $this->resolvePaymentStatus($request, $event),
             'total' => $request->total,
             'advance' => $request->advance,
         ]);
 
-        $event->refreshPaymentStatus();
-
         return response()->json(['success' => true, 'event' => $event]);
+    }
+
+    private function resolvePaymentStatus(Request $request, ?Event $event = null): string
+    {
+        $paymentStatus = $request->input('payment_status');
+        if ($paymentStatus === null || $paymentStatus === '') {
+            return ($event && $event->payment_status) ? $event->payment_status : 'Pending';
+        }
+
+        return (string) $paymentStatus;
     }
 }

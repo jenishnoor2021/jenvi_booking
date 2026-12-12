@@ -9,17 +9,17 @@
   }
 
   .background-warning {
-    background: orange;
-    color: black !important;
+    background: #899499;
+    color: white !important;
   }
 
   .background-other-confirmed {
-    background: magenta;
+    background: #367fa9;
     color: white !important;
   }
 
   .background-other-pending {
-    background: cyan;
+    background: #d2d6de;
     color: black !important;
   }
 

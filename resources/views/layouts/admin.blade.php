@@ -453,6 +453,7 @@
         <ul class="sidebar-menu" data-widget="tree">
           <li class="header">MAIN NAVIGATION</li>
           <li class="{{ (request()->segment(2) == 'dashboard') ? 'active' : '' }}"><a href="/admin/dashboard"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a></li>
+          <li class="{{ (request()->segment(2) == 'notes') ? 'active' : '' }}"><a href="{{ route('admin.notes.index') }}"><i class="fa fa-sticky-note"></i> <span>Notes</span></a></li>
           <li class="{{ (request()->segment(2) == 'booked') ? 'active' : '' }}"><a href="/admin/booked"><i class="fa fa-dashboard"></i> <span>Booked List</span></a></li>
           <li class="{{ (request()->segment(2) == 'payments') ? 'active' : '' }}"><a href="{{ route('admin.payments.index') }}"><i class="fa fa-credit-card"></i> <span>Payments</span></a></li>
           <li class="{{ (request()->segment(2) == 'expences') ? 'active' : '' }}"><a href="{{ route('admin.expences.index') }}"><i class="fa fa-money"></i> <span>Expenses</span></a></li>
